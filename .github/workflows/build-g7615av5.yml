@@ -5,14 +5,14 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 350
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: next-ponfix
+          ref: next
           fetch-depth: 1
 
       - name: Free disk space
@@ -70,7 +70,7 @@ jobs:
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
-          name: ZWRT-G7615AV5-PONFIX-${{ github.run_number }}
+          name: ZWRT-G7615AV5-${{ github.run_number }}
           path: firmware/
           retention-days: 30
 
