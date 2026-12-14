@@ -1,0 +1,42 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# ZTE PON stall auto-recovery watchdog.
+# Detects ONU stuck in O2/O3/O4 (activation incomplete) and re-runs the same
+# command chain as the LuCI "Re-register" button (zte-pon-mgr register).
+# UCI switch: pon.main.auto_recover (default 1).
+
+INTERVAL=15
+THRESHOLD=6          # 6 * 15s = 90s of stall before recovery
+WARMUP=12            # skip the first 3 minutes after boot (normal activation)
+
+count=0
+i=0
+while :; do
+	sleep "$INTERVAL"
+	if [ "$i" -lt "$WARMUP" ]; then
+		i=$((i + 1))
+		continue
+	fi
+	auto="$(uci -q get pon.main.auto_recover || echo 1)"
+	if [ "$auto" != "1" ]; then
+		count=0
+		continue
+	fi
+	state="$(/usr/sbin/zte-ponctl status --json 2>/dev/null | \
+		sed -n 's/.*"driver":{[^}]*"onu_state_num":\([0-9]*\).*/\1/p' | head -n 1)"
+	case "$state" in
+		5|"") count=0; continue ;;
+		2|3|4) count=$((count + 1)) ;;
+		*) count=0; continue ;;
+	esac
+	if [ "$count" -ge "$THRESHOLD" ]; then
+		logger -t zte-pon-watchdog -p daemon.warn \
+			"PON stalled at O$state for ~$((count * INTERVAL))s, running auto re-register"
+		if /usr/sbin/zte-pon-mgr register >/dev/null 2>&1; then
+			logger -t zte-pon-watchdog "auto re-register issued"
+		else
+			logger -t zte-pon-watchdog -p daemon.err "auto re-register command failed"
+		fi
+		count=0
+	fi
+done
