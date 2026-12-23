@@ -55,17 +55,21 @@ jobs:
           CONFIG_PACKAGE_luci-app-store=y
           CONFIG_PACKAGE_luci-theme-argon=y
           CONFIG_PACKAGE_luci-app-argon-config=y
+          CONFIG_PACKAGE_luci-app-quickstart=y
           EOF
           make defconfig
           echo "=== target config ==="
           grep -E '^CONFIG_TARGET' .config
           echo "=== istore config ==="
-          grep -E '^CONFIG_PACKAGE_(luci-app-store|luci-theme-argon|luci-app-argon-config|taskd|luci-lib-taskd|luci-lib-xterm)=' .config
+          grep -E '^CONFIG_PACKAGE_(luci-app-store|luci-theme-argon|luci-app-argon-config|luci-app-quickstart|quickstart|taskd|luci-lib-taskd|luci-lib-xterm)=' .config
           if ! grep -qE '^CONFIG_PACKAGE_luci-app-store=y' .config; then
             echo "ERROR: luci-app-store not selected"; exit 1
           fi
           if ! grep -qE '^CONFIG_PACKAGE_luci-theme-argon=y' .config; then
             echo "ERROR: luci-theme-argon not selected"; exit 1
+          fi
+          if ! grep -qE '^CONFIG_PACKAGE_luci-app-quickstart=y' .config; then
+            echo "ERROR: luci-app-quickstart not selected"; exit 1
           fi
 
       - name: Install iStoreOS default theme
