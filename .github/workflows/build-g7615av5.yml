@@ -2,6 +2,9 @@ name: ZWRT G7615AV5 iStore Cloud Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - next-istore
 
 jobs:
   build:
