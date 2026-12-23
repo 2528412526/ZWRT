@@ -106,6 +106,21 @@ jobs:
           chmod +x files/etc/uci-defaults/99_theme
           cat files/etc/uci-defaults/99_theme
 
+      - name: uhttpd concurrency fix (quickstart homepage parallel XHR)
+        run: |
+          # quickstart 首页一次并发 12+ 请求；ZWRT 默认 max_requests=8 且
+          # max_requests_per_source 默认=max_requests/2=4，同 IP 第 5 个起挂死 60s
+          # （iStoreOS 官方靠 uhttpd 原生 proxy_prefix 补丁绕过 Lua，此处用调参等效）
+          mkdir -p files/etc/uci-defaults
+          cat > files/etc/uci-defaults/98_uhttpd_fix <<'OUTER_EOF'
+          #!/bin/sh
+          uci -q set uhttpd.main.max_requests='32'
+          uci -q set uhttpd.main.max_requests_per_source='0'
+          uci -q commit uhttpd
+          exit 0
+          OUTER_EOF
+          chmod +x files/etc/uci-defaults/98_uhttpd_fix
+
       - name: Download packages
         run: |
           make download -j$(nproc) || make download -j1 V=s
