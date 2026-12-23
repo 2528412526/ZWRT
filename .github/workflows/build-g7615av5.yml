@@ -69,7 +69,7 @@ jobs:
         run: |
           # istoreos 99_theme: default to argon on first boot
           mkdir -p files/etc/uci-defaults
-          cat > files/etc/uci-defaults/99_theme <<'EOF'
+          cat > files/etc/uci-defaults/99_theme <<'OUTER_EOF'
           #!/bin/sh
 
           mediaurlbase=
@@ -90,7 +90,7 @@ jobs:
           fi
 
           exit 0
-          EOF
+          OUTER_EOF
           chmod +x files/etc/uci-defaults/99_theme
           cat files/etc/uci-defaults/99_theme
 
