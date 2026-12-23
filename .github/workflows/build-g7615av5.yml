@@ -58,6 +58,17 @@ jobs:
           CONFIG_PACKAGE_luci-app-quickstart=y
           EOF
           make defconfig
+          echo "=== DIAG: luci-app-store stanza in .config-package.in ==="
+          awk '/^config PACKAGE_luci-app-store$/{f=1} f{print; c++; if(c>20) exit}' tmp/.config-package.in || echo "(stanza missing!)"
+          echo "=== DIAG: dep symbols present? ==="
+          for p in curl tar libuci-lua mount-utils luci-lib-taskd taskd luci-lib-xterm luci-base luci-app-quickstart quickstart; do
+            n=$(grep -c "^config PACKAGE_${p}\$" tmp/.config-package.in || true)
+            echo "$p: $n"
+          done
+          echo "=== DIAG: packageinfo ==="
+          grep -c "luci-app-store" tmp/.packageinfo || echo "0"
+          echo "=== DIAG: pre-defconfig value ==="
+          grep "CONFIG_PACKAGE_luci-app-store" .config || echo "(dropped)"
           echo "=== target config ==="
           grep -E '^CONFIG_TARGET' .config
           echo "=== istore config ==="
