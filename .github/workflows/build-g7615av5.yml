@@ -121,6 +121,23 @@ jobs:
           OUTER_EOF
           chmod +x files/etc/uci-defaults/98_uhttpd_fix
 
+      - name: apk distfeeds fix (drop dead custom feeds, use official istore repo)
+        run: |
+          # 固件首启时 ZWRT 的 99-default-settings-chinese 会把 distfeeds.list 全部
+          # 重写到 mirrors.vsean.net（跳板→南大 ImmortalWrt 镜像），其中 store/nas/
+          # nasluci/third 四个自定义 feed 上游不存在(404)，导致首页"软件源错误"。
+          # 文件名用 99z- 保证在 99-default-settings-chinese 之后执行。
+          mkdir -p files/etc/uci-defaults
+          cat > files/etc/uci-defaults/99z-fix-softsource <<'OUTER_EOF'
+          #!/bin/sh
+          F=/etc/apk/repositories.d/distfeeds.list
+          [ -f "$F" ] || exit 0
+          sed -i 's|[^ ]*aarch64_cortex-a53/store/packages.adb|https://istore.istoreos.com/repo-apk/all/store/packages.adb|' "$F"
+          sed -i '/nas\/packages.adb/d;/nasluci\/packages.adb/d;/third\/packages.adb/d' "$F"
+          exit 0
+          OUTER_EOF
+          chmod +x files/etc/uci-defaults/99z-fix-softsource
+
       - name: Download packages
         run: |
           make download -j$(nproc) || make download -j1 V=s
