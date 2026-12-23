@@ -6,3 +6,6 @@ src-git telephony https://github.com/openwrt/telephony.git^c58ec5a6703966dcccb53
 src-git store https://github.com/linkease/istore.git;main
 # argon theme
 src-git third https://github.com/jjm2473/openwrt-third.git;main
+# quickstart network wizard
+src-git nas https://github.com/linkease/nas-packages.git;master
+src-git nasluci https://github.com/linkease/nas-packages-luci.git;main
